@@ -12,10 +12,13 @@ namespace Homework_3_25.Web.Controllers
         public IActionResult Index()
         {
             var db = new PeopleDB(_connectionString);
-            return View(new PeopleViewModel
+            var vm = new PeopleViewModel() { People = db.GetAll() };
+            if (TempData["message"] != null)
             {
-                People = db.GetAll()
-            });
+                vm.Message = (string)TempData["message"];
+
+            }
+            return View(vm);
         }
 
         public IActionResult ShowAddForm()
@@ -23,17 +26,21 @@ namespace Homework_3_25.Web.Controllers
             return View();
         }
 
+        [HttpPost]
         public IActionResult AddPeople(List<Person> people)
         {
             var db = new PeopleDB(_connectionString);
             db.AddPeople(people);
+            TempData["message"] = "People added successfully";
             return Redirect("/");
         }
 
+        [HttpPost]
         public IActionResult DeletePeople(List<int> ids)
         {
             var db = new PeopleDB(_connectionString);
             db.DeletePeople(ids);
+
             return Redirect("/");
         }
     }
